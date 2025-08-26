@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рассылка Maxie — Админка</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .container-main {
+            max-width: 550px !important;
+            flex: 0 0 auto !important;
+        }
+        
+        .editor-content {
+            min-height: 200px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #625f6c;
+        }
+        
+        .editor-content:focus {
+            outline: none;
+            color: #625f6c;
+        }
+        
+        /* Ensure all text input has correct color */
+        input[type="text"], input[type="password"], input[type="date"], input[type="time"], .editor-content {
+            color: #000000 !important;
+        }
+        
+        input[type="text"]:focus, input[type="password"]:focus, input[type="date"]:focus, input[type="time"]:focus {
+            color: #000000 !important;
+        }
+        
+        .editor-content code {
+            background: #f1f3f4;
+            border: 1px solid #dadce0;
+            border-radius: 3px;
+            padding: 2px 4px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            color: #d93025;
+        }
+        
+        .editor-content pre {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 16px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+        
+        .editor-content .spoiler {
+            background: #e9ecef;
+            color: #6c757d;
+            border: 1px dashed #6c757d;
+            border-radius: 3px;
+            padding: 2px 6px;
+            cursor: pointer;
+        }
+        
+        .editor-content .spoiler:hover {
+            background: #dee2e6;
+            color: #495057;
+        }
+        
+        /* Стилизация для тегов tg-spoiler */
+        .editor-content tg-spoiler {
+            background: #e9ecef;
+            color: #6c757d;
+            border: 1px dashed #6c757d;
+            border-radius: 3px;
+            padding: 2px 6px;
+            cursor: pointer;
+            display: inline;
+        }
+        
+        .editor-content tg-spoiler:hover {
+            background: #dee2e6;
+            color: #495057;
+        }
+        
+        .editor-content a {
+            color: #0066cc;
+            text-decoration: underline;
+        }
+        
+        .formatting-toolbar {
+            background: #F3EDFF;
+            border-radius: 100px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            max-width: 350px;
+        }
+        
+        .format-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            color: #212121;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .format-btn:hover,
+        .format-btn.active {
+            background: white;
+        }
+        
+        .format-btn.bold {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .format-btn.italic {
+            font-style: italic;
+            font-size: 16px;
+        }
+        
+        .format-btn.underline {
+            text-decoration: underline;
+            font-size: 16px;
+        }
+        
+        .format-btn.strikethrough {
+            text-decoration: line-through;
+            font-size: 16px;
+        }
+        
+        .format-divider {
+            width: 1px;
+            height: 32px;
+            background: #D7D0E7;
+        }
+        
+        .erase-btn {
+            background: #f3edff;
+            padding: 16px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .erase-btn:hover {
+            background: #e6d9ff;
+        }
+        
+        .image-preview {
+            position: relative;
+            display: inline-block;
+            margin: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .image-preview img,
+        .image-preview video {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .image-preview .btn-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #dc3545;
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .image-preview .image-number {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            background: #007bff;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .media-type-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-[#6528d7] to-white relative overflow-x-hidden">
+    <!-- Logo Header -->
+    <div class="absolute h-[83px] left-1/2 top-0 translate-x-[-50%] w-full max-w-[600px] px-4">
+        <img src="{{ url_for('static', filename='logo_maxie_header.svg') }}" alt="Maxie Logo" class="block w-full h-full object-contain">
+    </div>
+    
+    <div class="flex items-center justify-center min-h-screen px-4 pt-20 pb-8">
+        <div class="bg-white rounded-[34px] p-4 sm:p-6 lg:p-8 w-full container-main shadow-lg">
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-medium mb-6 text-black">
+                Рассылка тест 1
+            </h1>
+            
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                    {{ messages[0] }}
+                </div>
+              {% endif %}
+            {% endwith %}
+            
+            <form method="post" enctype="multipart/form-data" id="newsletter-form" class="space-y-6">
+                <!-- Title Input -->
+                <div class="bg-white h-14 rounded-[20px] border border-[#e7e7e7] relative">
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        maxlength="100"
+                        placeholder="Введите заголовок (необязательно)"
+                        class="w-full h-full px-5 bg-transparent rounded-[20px] text-[16px] text-[#625f6c] placeholder:text-[#625f6c] border-none outline-none"
+                    />
+                </div>
+
+                <!-- Message Input -->
+                <div class="bg-white min-h-[200px] rounded-[20px] border border-[#e7e7e7] relative">
+                    <div class="p-5 h-full">
+                        <div
+                            class="editor-content"
+                            contenteditable="true"
+                            id="description"
+                            data-placeholder="Введите текст сообщения"
+                        ></div>
+                        
+                        <div class="flex items-center justify-between mt-4 flex-wrap gap-4">
+                            <!-- Formatting Toolbar -->
+                            <div class="formatting-toolbar">
+                                <!-- Bold Button -->
+                                <button type="button" class="format-btn bold" data-action="bold" title="Жирный (Ctrl+B)">
+                                    <img src="{{ url_for('static', filename='icons/iconUI/Bold.svg') }}" alt="Bold" style="width: 24px; height: 24px;">
+                                </button>
+                                
+                                <!-- Italic Button -->
+                                <button type="button" class="format-btn italic" data-action="italic" title="Курсив (Ctrl+I)">
+                                    <img src="{{ url_for('static', filename='icons/iconUI/Italic.svg') }}" alt="Italic" style="width: 24px; height: 24px;">
+                                </button>
+                                
+                                <!-- Underline Button -->
+                                <button type="button" class="format-btn underline" data-action="underline" title="Подчёркнутый (Ctrl+U)">
+                                    <img src="{{ url_for('static', filename='icons/iconUI/Underline.svg') }}" alt="Underline" style="width: 24px; height: 24px;">
+                                </button>
+                                
+                                <!-- Strikethrough Button -->
+                                <button type="button" class="format-btn strikethrough" data-action="strikethrough" title="Зачёркнутый">
+                                    <img src="{{ url_for('static', filename='icons/iconUI/strikethrough.svg') }}" alt="Strikethrough" style="width: 24px; height: 24px;">
+                                </button>
+                                
+                                <!-- Divider -->
+                                <div class="format-divider"></div>
+                                
+                                <!-- Link Button -->
+                                <button type="button" class="format-btn" data-action="link" title="Ссылка (Ctrl+K)">
+                                    <img src="{{ url_for('static', filename='icons/iconUI/Link.svg') }}" alt="Link" style="width: 24px; height: 24px;">
+                                </button>
+                                
+                                <!-- Spoiler Button -->
+                                <button type="button" class="format-btn" data-action="spoiler" title="Спойлер">
+                                    <img src="{{ url_for('static', filename='icons/iconUI/Spoiler.svg') }}" alt="Spoiler" style="width: 24px; height: 24px;">
+                                </button>
+                            </div>
+                            
+                            <!-- Erase Button -->
+                            <button type="button" class="erase-btn" title="Очистить форматирование">
+                                <img src="{{ url_for('static', filename='icons/iconUI/Eraser.svg') }}" alt="Eraser" style="width: 24px; height: 24px;">
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Upload -->
+                <div class="bg-white h-[70px] rounded-[20px] border border-[#e7e7e7] relative">
+                    <label class="flex items-center h-full px-5 gap-2.5 cursor-pointer hover:bg-gray-50 transition-colors rounded-[20px]">
+                        <div class="relative shrink-0 w-6 h-6 flex items-center justify-center">
+                            <i class="fas fa-paperclip text-[#878787]" style="font-size: 20px;"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="text-[16px] text-[#625f6c]" id="file-label">
+                                Нажмите чтобы добавить файл
+                            </div>
+                            <div class="text-[12px] text-[#878787] leading-normal">
+                                Поддерживаются: JPG, PNG, GIF, MP4, MOV
+                            </div>
+                        </div>
+                        <input 
+                            type="file" 
+                            id="media"
+                            name="media"
+                            accept="image/*,video/*,.gif" 
+                            multiple 
+                            class="hidden" 
+                        />
+                    </label>
+                </div>
+
+                <!-- Images Preview -->
+                <div class="border-2 border-dashed border-gray-300 rounded p-3 mb-4" 
+                     id="images-container" 
+                     style="min-height: 80px; display: none;">
+                    <div class="text-gray-500 text-center" id="drag-drop-text">
+                        Перетаскивайте изображения для изменения порядка
+                    </div>
+                </div>
+                
+                <!-- Clear Files Button -->
+                <div id="clear-files-container" style="display: none;" class="mb-4">
+                    <button type="button" 
+                            id="clear-files-btn" 
+                            class="w-full py-2 px-4 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors">
+                        <i class="fas fa-trash-alt mr-2"></i>Очистить все файлы
+                    </button>
+                </div>
+
+                <!-- Submit Button -->
+                <button
+                    type="submit"
+                    class="bg-[#5e2ccf] w-full h-16 sm:h-20 lg:h-24 rounded-full text-white text-lg sm:text-xl font-normal hover:bg-[#4e1fb5] transition-colors"
+                    id="submit-button"
+                >
+                    Опубликовать пост
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Link Modal -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden" id="linkModal">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h5 class="text-lg font-semibold">Добавить ссылку</h5>
+                <button type="button" class="text-gray-500 hover:text-gray-700" id="closeLinkModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label for="linkText" class="block text-sm font-medium text-gray-700 mb-1">Текст ссылки</label>
+                    <input type="text" id="linkText" placeholder="Введите текст" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#5e2ccf]">
+                </div>
+                <div>
+                    <label for="linkUrl" class="block text-sm font-medium text-gray-700 mb-1">URL</label>
+                    <input type="url" id="linkUrl" placeholder="https://example.com" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#5e2ccf]">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300" id="cancelLink">Отмена</button>
+                <button type="button" class="px-4 py-2 text-white bg-[#5e2ccf] rounded-md hover:bg-[#4e1fb5]" id="insertLink">Добавить</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    
+    <script>
+        // Text editor functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const editor = document.getElementById('description');
+            const titleInput = document.getElementById('title');
+            const mediaInput = document.getElementById('media');
+            const imagesContainer = document.getElementById('images-container');
+            const fileLabel = document.getElementById('file-label');
+            const toolbar = document.querySelector('.formatting-toolbar');
+            const clearFilesContainer = document.getElementById('clear-files-container');
+            const clearFilesBtn = document.getElementById('clear-files-btn');
+            
+            // Массив для накопления файлов
+            let accumulatedFiles = [];
+            
+            // Handle placeholder text for editor
+            function updateEditorPlaceholder() {
+                if (editor.textContent.trim() === '') {
+                    editor.innerHTML = '<span style="color: #625f6c;">Введите текст сообщения</span>';
+                }
+            }
+            
+            editor.addEventListener('focus', function() {
+                if (editor.innerHTML.includes('color: #625f6c') && editor.innerHTML.includes('Введите текст сообщения')) {
+                    editor.innerHTML = '';
+                }
+            });
+            
+            editor.addEventListener('blur', function() {
+                if (editor.textContent.trim() === '') {
+                    updateEditorPlaceholder();
+                }
+            });
+            
+            // Initialize placeholder
+            updateEditorPlaceholder();
+            
+            // Обработчики событий для обновления состояния кнопок
+            editor.addEventListener('keyup', updateButtonStates);
+            editor.addEventListener('mouseup', updateButtonStates);
+            editor.addEventListener('focus', updateButtonStates);
+            
+            // Обработка кликов для выхода из спойлеров
+            editor.addEventListener('click', function(e) {
+                // Проверяем, кликнули ли мы вне спойлера
+                const clickedElement = e.target;
+                let isInSpoiler = false;
+                let element = clickedElement;
+                
+                // Проверяем, находится ли кликнутый элемент в спойлере
+                while (element && element !== editor) {
+                    if (element.nodeType === Node.ELEMENT_NODE && element.tagName.toLowerCase() === 'tg-spoiler') {
+                        isInSpoiler = true;
+                        break;
+                    }
+                    element = element.parentNode;
+                }
+                
+                // Обновляем состояние кнопок после клика
+                setTimeout(updateButtonStates, 10);
+            });
+            
+            document.addEventListener('selectionchange', function() {
+                if (document.activeElement === editor) {
+                    updateButtonStates();
+                }
+            });
+            
+            // Клавиатурные сокращения и обработка Enter
+            editor.addEventListener('keydown', function(e) {
+                // Обработка пробела для выхода из форматирования
+                if (e.key === ' ') {
+                    const selection = window.getSelection();
+                    if (selection.rangeCount > 0) {
+                        const range = selection.getRangeAt(0);
+                        let node = range.startContainer;
+                        let spoilerElement = null;
+                        
+                        // Проверяем, находимся ли мы внутри спойлера
+                        while (node && node !== editor) {
+                            if (node.nodeType === Node.ELEMENT_NODE) {
+                                const tagName = node.tagName.toLowerCase();
+                                if (tagName === 'tg-spoiler') {
+                                    spoilerElement = node;
+                                    break;
+                                }
+                            }
+                            node = node.parentNode;
+                        }
+                        
+                        // Если нашли спойлер, проверяем позицию курсора
+                        if (spoilerElement) {
+                            const spoilerText = spoilerElement.textContent || spoilerElement.innerText || '';
+                            const caretPosition = range.startOffset;
+                            const containerNode = range.startContainer;
+                            
+                            // Проверяем, находимся ли мы в конце спойлера или это пустой спойлер
+                            let shouldExit = false;
+                            
+                            if (containerNode.nodeType === Node.TEXT_NODE) {
+                                // Курсор в текстовом узле - проверяем, что мы в конце
+                                const textLength = containerNode.textContent.length;
+                                shouldExit = (caretPosition >= textLength);
+                            } else {
+                                // Курсор в элементе - проверяем по общей длине
+                                shouldExit = (caretPosition >= spoilerText.length) || spoilerText === '\u00A0';
+                            }
+                            
+                            if (shouldExit) {
+                                e.preventDefault();
+                                
+                                // Создаем пробел после спойлера
+                                const space = document.createTextNode(' ');
+                                
+                                // Вставляем пробел после спойлера
+                                const newRange = document.createRange();
+                                newRange.setStartAfter(spoilerElement);
+                                newRange.insertNode(space);
+                                
+                                // Устанавливаем курсор после пробела
+                                newRange.setStartAfter(space);
+                                newRange.collapse(true);
+                                selection.removeAllRanges();
+                                selection.addRange(newRange);
+                                
+                                // Обновляем состояние кнопок
+                                setTimeout(updateButtonStates, 10);
+                                return;
+                            }
+                        }
+                    }
+                }
+                
+                // Обработка Enter для переносов строк
+                if (e.key === 'Enter') {
+                    if (e.shiftKey) {
+                        // Shift+Enter - мягкий перенос строки (br)
+                        e.preventDefault();
+                        document.execCommand('insertHTML', false, '<br>');
+                        return;
+                    } else {
+                        // Обычный Enter - новая строка (новый блок)
+                        e.preventDefault();
+                        const selection = window.getSelection();
+                        const range = selection.getRangeAt(0);
+                        
+                        // Создаем новый div для новой строки
+                        const newDiv = document.createElement('div');
+                        newDiv.appendChild(document.createTextNode('\u00A0')); // Неразрывный пробел для пустой строки
+                        
+                        range.deleteContents();
+                        range.insertNode(newDiv);
+                        
+                        // Устанавливаем курсор в новый div
+                        range.setStart(newDiv, 0);
+                        range.collapse(true);
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                        return;
+                    }
+                }
+                
+                // Обработка сочетаний клавиш
+                if (e.ctrlKey || e.metaKey) {
+                    switch (e.key.toLowerCase()) {
+                        case 'b':
+                            e.preventDefault();
+                            document.execCommand('bold', false, null);
+                            setTimeout(updateButtonStates, 10);
+                            break;
+                        case 'i':
+                            e.preventDefault();
+                            document.execCommand('italic', false, null);
+                            setTimeout(updateButtonStates, 10);
+                            break;
+                        case 'u':
+                            e.preventDefault();
+                            document.execCommand('underline', false, null);
+                            setTimeout(updateButtonStates, 10);
+                            break;
+                        case 'k':
+                            e.preventDefault();
+                            showLinkModal();
+                            break;
+                    }
+                }
+            });
+
+            
+            // Toolbar functionality
+            toolbar.addEventListener('click', function(e) {
+                if (!e.target.closest('.format-btn')) return;
+                
+                e.preventDefault();
+                const btn = e.target.closest('.format-btn');
+                const action = btn.dataset.action;
+                
+                editor.focus();
+                
+                // Стандартное форматирование через execCommand
+                switch (action) {
+                    case 'bold':
+                        document.execCommand('bold', false, null);
+                        break;
+                    case 'italic':
+                        document.execCommand('italic', false, null);
+                        break;
+                    case 'underline':
+                        document.execCommand('underline', false, null);
+                        break;
+                    case 'strikethrough':
+                        document.execCommand('strikethrough', false, null);
+                        break;
+                    case 'spoiler':
+                        wrapSelectedText('tg-spoiler');
+                        break;
+                    case 'link':
+                        showLinkModal();
+                        break;
+                }
+                
+                // Обновляем состояние кнопок после изменения
+                setTimeout(updateButtonStates, 10);
+            });
+            
+            // Функция для переключения форматирования (спойлер)
+            function wrapSelectedText(tagName) {
+                const selection = window.getSelection();
+                if (selection.rangeCount === 0) return;
+                
+                const range = selection.getRangeAt(0);
+                
+                // Проверяем, находится ли курсор или выделение в спойлере
+                let spoilerElement = null;
+                let node = range.commonAncestorContainer;
+                
+                // Поиск спойлера в родительских элементах
+                while (node && node !== editor) {
+                    if (node.nodeType === Node.ELEMENT_NODE && node.tagName.toLowerCase() === tagName.toLowerCase()) {
+                        spoilerElement = node;
+                        break;
+                    }
+                    node = node.parentNode;
+                }
+                
+                if (spoilerElement) {
+                    // Если находимся в спойлере, удаляем его
+                    const parent = spoilerElement.parentNode;
+                    while (spoilerElement.firstChild) {
+                        parent.insertBefore(spoilerElement.firstChild, spoilerElement);
+                    }
+                    parent.removeChild(spoilerElement);
+                    
+                    // Восстанавливаем курсор
+                    const newRange = document.createRange();
+                    newRange.selectNodeContents(parent);
+                    newRange.collapse(false);
+                    selection.removeAllRanges();
+                    selection.addRange(newRange);
+                } else {
+                    // Применяем спойлер
+                    const selectedText = selection.toString();
+                    
+                    if (!selectedText.trim()) {
+                        // Если ничего не выделено, просто создаем пустой спойлер и помещаем в него курсор
+                        const element = document.createElement(tagName);
+                        element.appendChild(document.createTextNode('\u00A0')); // Неразрывный пробел
+                        
+                        range.insertNode(element);
+                        
+                        // Помещаем курсор внутрь спойлера
+                        const newRange = document.createRange();
+                        newRange.setStart(element.firstChild, 0);
+                        newRange.collapse(true);
+                        selection.removeAllRanges();
+                        selection.addRange(newRange);
+                        return;
+                    }
+                    
+                    // Создаём элемент с нужным тегом
+                    const element = document.createElement(tagName);
+                    element.textContent = selectedText;
+                    
+                    // Заменяем выделенный текст новым элементом
+                    range.deleteContents();
+                    range.insertNode(element);
+                    
+                    // Устанавливаем курсор после вставленного элемента
+                    range.setStartAfter(element);
+                    range.setEndAfter(element);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                }
+            }
+            
+            // Erase button functionality
+            document.querySelector('.erase-btn').addEventListener('click', function() {
+                const selection = window.getSelection();
+                
+                if (selection.rangeCount === 0 || selection.toString().trim() === '') {
+                    // Ничего не выделено - очищаем всё форматирование в редакторе
+                    clearAllFormatting();
+                    setTimeout(updateButtonStates, 10);
+                    return;
+                }
+                
+                // Есть выделение - удаляем форматирование с выделенного текста
+                removeFormattingFromSelection();
+                
+                // Обновляем состояние кнопок после изменения
+                setTimeout(updateButtonStates, 10);
+            });
+            
+            // Функция для удаления форматирования с выделенного текста
+            function removeFormattingFromSelection() {
+                const selection = window.getSelection();
+                if (selection.rangeCount === 0) return;
+                
+                const range = selection.getRangeAt(0);
+                
+                // Получаем фрагмент с выделенным содержимым
+                const fragment = range.cloneContents();
+                
+                // Удаляем все форматирование из фрагмента
+                removeAllFormattingFromFragment(fragment);
+                
+                // Заменяем выделенное содержимое на очищенное
+                range.deleteContents();
+                range.insertNode(fragment);
+                
+                // Восстанавливаем выделение
+                const newRange = document.createRange();
+                newRange.selectNodeContents(fragment);
+                selection.removeAllRanges();
+                selection.addRange(newRange);
+            }
+            
+            // Функция для удаления всего форматирования из фрагмента
+            function removeAllFormattingFromFragment(fragment) {
+                // Получаем все элементы в фрагменте
+                const allElements = fragment.querySelectorAll('*');
+                const elementsToRemove = [];
+                
+                // Находим все элементы форматирования
+                allElements.forEach(element => {
+                    const tagName = element.tagName.toLowerCase();
+                    if (tagName === 'b' || tagName === 'strong' || 
+                        tagName === 'i' || tagName === 'em' || 
+                        tagName === 'u' || tagName === 'ins' ||
+                        tagName === 's' || tagName === 'strike' || tagName === 'del' ||
+                        tagName === 'a' || tagName === 'tg-spoiler') {
+                        elementsToRemove.push(element);
+                    }
+                });
+                
+                // Удаляем форматирование, оставляя содержимое
+                elementsToRemove.forEach(element => {
+                    const parent = element.parentNode;
+                    if (parent) {
+                        // Переносим все дочерние элементы на место родителя
+                        while (element.firstChild) {
+                            parent.insertBefore(element.firstChild, element);
+                        }
+                        // Удаляем пустой элемент
+                        parent.removeChild(element);
+                    }
+                });
+            }
+            
+            // Функция для очистки всего форматирования в редакторе
+            function clearAllFormatting() {
+                const originalText = editor.textContent;
+                
+                // Очищаем содержимое редактора и вставляем только текст
+                editor.innerHTML = '';
+                editor.textContent = originalText;
+                
+                // Устанавливаем курсор в конец
+                const range = document.createRange();
+                const selection = window.getSelection();
+                
+                if (editor.childNodes.length > 0) {
+                    range.setStart(editor.childNodes[editor.childNodes.length - 1], editor.textContent.length);
+                    range.collapse(true);
+                } else {
+                    range.setStart(editor, 0);
+                    range.collapse(true);
+                }
+                
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                // Убираем placeholder если есть текст
+                if (originalText.trim()) {
+                    // Текст есть, placeholder не нужен
+                } else {
+                    // Текста нет, нужно восстановить placeholder
+                    setTimeout(() => {
+                        if (editor.textContent.trim() === '') {
+                            editor.innerHTML = '<span style="color: #625f6c;">Введите текст сообщения</span>';
+                        }
+                    }, 10);
+                }
+            }
+            
+            // Обновление состояния кнопок форматирования
+            function updateButtonStates() {
+                if (!editor.contains(document.activeElement) && document.activeElement !== editor) {
+                    return;
+                }
+                
+                const buttons = {
+                    'bold': document.querySelector('[data-action="bold"]'),
+                    'italic': document.querySelector('[data-action="italic"]'),
+                    'underline': document.querySelector('[data-action="underline"]'),
+                    'strikethrough': document.querySelector('[data-action="strikethrough"]'),
+                    'spoiler': document.querySelector('[data-action="spoiler"]')
+                };
+                
+                // Сбрасываем все состояния
+                Object.values(buttons).forEach(btn => {
+                    if (btn) btn.classList.remove('active');
+                });
+                
+                try {
+                    // Проверяем стандартное форматирование
+                    if (document.queryCommandState('bold') && buttons.bold) {
+                        buttons.bold.classList.add('active');
+                    }
+                    if (document.queryCommandState('italic') && buttons.italic) {
+                        buttons.italic.classList.add('active');
+                    }
+                    if (document.queryCommandState('underline') && buttons.underline) {
+                        buttons.underline.classList.add('active');
+                    }
+                    if (document.queryCommandState('strikethrough') && buttons.strikethrough) {
+                        buttons.strikethrough.classList.add('active');
+                    }
+                    
+                    // Проверяем кастомные теги
+                    const selection = window.getSelection();
+                    if (selection.rangeCount > 0) {
+                        let node = selection.focusNode;
+                        while (node && node !== editor) {
+                            if (node.nodeType === Node.ELEMENT_NODE) {
+                                const tagName = node.tagName.toLowerCase();
+                                if (tagName === 'tg-spoiler' && buttons.spoiler) {
+                                    buttons.spoiler.classList.add('active');
+                                }
+                            }
+                            node = node.parentNode;
+                        }
+                    }
+                } catch (e) {
+                    // Игнорируем ошибки
+                }
+            }
+
+            
+            // Переменная для сохранения диапазона выделения
+            let savedRange = null;
+            
+            // Link modal functionality
+            function showLinkModal() {
+                const selection = window.getSelection();
+                
+                // Сохраняем текущий диапазон выделения
+                if (selection.rangeCount > 0) {
+                    savedRange = selection.getRangeAt(0).cloneRange();
+                }
+                
+                const selectedText = selection.toString().trim();
+                
+                if (selectedText) {
+                    document.getElementById('linkText').value = selectedText;
+                } else {
+                    document.getElementById('linkText').value = '';
+                }
+                document.getElementById('linkUrl').value = '';
+                
+                document.getElementById('linkModal').classList.remove('hidden');
+            }
+            
+            // Modal event listeners
+            document.getElementById('closeLinkModal').addEventListener('click', function() {
+                document.getElementById('linkModal').classList.add('hidden');
+                savedRange = null; // Очищаем сохранённый диапазон
+            });
+            
+            document.getElementById('cancelLink').addEventListener('click', function() {
+                document.getElementById('linkModal').classList.add('hidden');
+                savedRange = null; // Очищаем сохранённый диапазон
+            });
+            
+            document.getElementById('insertLink').addEventListener('click', function() {
+                const linkText = document.getElementById('linkText').value.trim();
+                const linkUrl = document.getElementById('linkUrl').value.trim();
+                
+                if (!linkText || !linkUrl) {
+                    alert('Заполните все поля');
+                    return;
+                }
+                
+                try {
+                    const linkHtml = `<a href="${linkUrl}">${linkText}</a>`;
+                    
+                    editor.focus();
+                    
+                    // Используем сохранённый диапазон
+                    if (savedRange) {
+                        const selection = window.getSelection();
+                        selection.removeAllRanges();
+                        selection.addRange(savedRange);
+                        
+                        // Удаляем выделенный текст и вставляем ссылку
+                        savedRange.deleteContents();
+                        const fragment = document.createRange().createContextualFragment(linkHtml);
+                        savedRange.insertNode(fragment);
+                        
+                        // Устанавливаем курсор после ссылки
+                        savedRange.setStartAfter(fragment.lastChild);
+                        savedRange.setEndAfter(fragment.lastChild);
+                        selection.removeAllRanges();
+                        selection.addRange(savedRange);
+                        
+                        // Очищаем сохранённый диапазон
+                        savedRange = null;
+                    } else {
+                        // Если нет сохранённого диапазона, вставляем в конец
+                        const selection = window.getSelection();
+                        if (selection.rangeCount > 0) {
+                            const range = selection.getRangeAt(0);
+                            const fragment = document.createRange().createContextualFragment(linkHtml);
+                            range.insertNode(fragment);
+                            range.setStartAfter(fragment.lastChild);
+                            range.setEndAfter(fragment.lastChild);
+                            selection.removeAllRanges();
+                            selection.addRange(range);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error inserting link:', error);
+                } finally {
+                    // Закрываем модальное окно в любом случае
+                    document.getElementById('linkModal').classList.add('hidden');
+                    savedRange = null;
+                }
+            });
+            
+            // Close modal on background click
+            document.getElementById('linkModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.add('hidden');
+                    savedRange = null; // Очищаем сохранённый диапазон
+                }
+            });
+            
+            // File upload handling
+            mediaInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    // Добавляем новые файлы к накопленным
+                    Array.from(this.files).forEach(file => {
+                        accumulatedFiles.push(file);
+                    });
+                    
+                    // Обновляем отображение
+                    updateFileDisplay();
+                    
+                    // Очищаем input для возможности выбора того же файла снова
+                    this.value = '';
+                }
+            });
+            
+            function updateFileDisplay() {
+                if (accumulatedFiles.length === 0) {
+                    imagesContainer.style.display = 'none';
+                    clearFilesContainer.style.display = 'none';
+                    fileLabel.textContent = 'Нажмите чтобы добавить файл';
+                    return;
+                }
+                
+                fileLabel.textContent = `Выбрано файлов: ${accumulatedFiles.length}`;
+                imagesContainer.style.display = 'block';
+                clearFilesContainer.style.display = 'block';
+                imagesContainer.innerHTML = '';
+                
+                accumulatedFiles.forEach((file, index) => {
+                    const preview = createImagePreview(file, index + 1, index);
+                    imagesContainer.appendChild(preview);
+                });
+                
+                // Initialize sortable
+                new Sortable(imagesContainer, {
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    onEnd: function(evt) {
+                        // Обновляем порядок файлов в массиве при перетаскивании
+                        const movedFile = accumulatedFiles.splice(evt.oldIndex, 1)[0];
+                        accumulatedFiles.splice(evt.newIndex, 0, movedFile);
+                        updateFileDisplay();
+                    }
+                });
+            }
+            
+            function removeFile(fileIndex) {
+                accumulatedFiles.splice(fileIndex, 1);
+                updateFileDisplay();
+            }
+            
+            function clearAllFiles() {
+                accumulatedFiles = [];
+                updateFileDisplay();
+            }
+            
+            // Обработчик для кнопки очистки всех файлов
+            clearFilesBtn.addEventListener('click', function() {
+                if (confirm('Вы уверены, что хотите удалить все файлы?')) {
+                    clearAllFiles();
+                }
+            });
+            
+            // Делаем функции глобальными для использования в onclick
+            window.removeFile = removeFile;
+            window.clearAllFiles = clearAllFiles;
+            
+            function createImagePreview(file, number, fileIndex) {
+                const div = document.createElement('div');
+                div.className = 'image-preview';
+                
+                const mediaType = file.type.startsWith('video/') ? 'video' : 'photo';
+                const element = mediaType === 'video' ? 'video' : 'img';
+                
+                div.innerHTML = `
+                    <${element} src="${URL.createObjectURL(file)}" ${mediaType === 'video' ? 'controls' : ''}>
+                    <div class="media-type-badge media-type-${mediaType}">${mediaType}</div>
+                    <button type="button" class="btn-remove" onclick="removeFile(${fileIndex})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="image-number">${number}</div>
+                `;
+                
+                return div;
+            }
+            
+            // Очистка HTML для Telegram
+            function cleanHtmlForTelegram(html) {
+                // Удаляем placeholder
+                let cleaned = html.replace(/<span[^>]*color: #625f6c[^>]*>.*?<\/span>/gi, '').trim();
+                
+                // Обрабатываем переносы строк ПЕРЕД удалением тегов
+                // Заменяем <br> на символы новой строки
+                cleaned = cleaned.replace(/<br\s*\/?>/gi, '\n');
+                
+                // Обрабатываем div теги для создания переносов строк
+                // Сначала обрабатываем </div><div> переходы
+                cleaned = cleaned.replace(/<\/div>\s*<div[^>]*>/gi, '\n');
+                
+                // Обрабатываем отдельные закрывающие div теги
+                cleaned = cleaned.replace(/<\/div>/gi, '\n');
+                
+                // Добавляем перенос строки перед открывающими div тегами (кроме самого первого)
+                cleaned = cleaned.replace(/([^\n])<div[^>]*>/gi, '$1\n');
+                
+                // Удаляем все оставшиеся открывающие div теги
+                cleaned = cleaned.replace(/<div[^>]*>/gi, '');
+                
+                // Обрабатываем p теги
+                cleaned = cleaned.replace(/<\/p>\s*<p[^>]*>/gi, '\n\n');
+                cleaned = cleaned.replace(/<\/p>/gi, '\n');
+                cleaned = cleaned.replace(/<p[^>]*>/gi, '');
+                
+                // Заменяем лишние теги на правильные
+                cleaned = cleaned.replace(/<strong[^>]*>/gi, '<b>').replace(/<\/strong>/gi, '</b>');
+                cleaned = cleaned.replace(/<em[^>]*>/gi, '<i>').replace(/<\/em>/gi, '</i>');
+                
+                // Исправляем зачёркнутый текст для Telegram
+                cleaned = cleaned.replace(/<(strike|del)[^>]*>/gi, '<s>').replace(/<\/(strike|del)>/gi, '</s>');
+                
+                // Удаляем лишние атрибуты у тегов
+                cleaned = cleaned.replace(/<([bius])\s[^>]*>/gi, '<$1>');
+                
+                // Удаляем неподдерживаемые теги (но НЕ их содержимое)
+                cleaned = cleaned.replace(/<\/?(?!\/?(?:b|i|u|s|code|pre|a|tg-spoiler)\b)[^>]*>/gi, '');
+                
+                // Удаляем лишние пробелы и &nbsp;
+                cleaned = cleaned.replace(/&nbsp;/gi, ' ');
+                
+                // Очищаем множественные пробелы, но сохраняем переносы строк
+                cleaned = cleaned.replace(/[ \t]+/g, ' ');
+                
+                // Очищаем лишние переносы строк (больше 2 подряд)
+                cleaned = cleaned.replace(/\n{3,}/g, '\n\n');
+                
+                // Убираем пробелы в начале и конце строк
+                cleaned = cleaned.replace(/^[ \t]+|[ \t]+$/gm, '');
+                
+                return cleaned.trim();
+            }
+            
+            // Form submission
+            document.getElementById('newsletter-form').addEventListener('submit', function(e) {
+                const description = editor.innerHTML.trim();
+                
+                // Очищаем HTML
+                const cleanDescription = cleanHtmlForTelegram(description);
+                
+                if (!cleanDescription || cleanDescription === '') {
+                    e.preventDefault();
+                    alert('Введите текст сообщения');
+                    editor.focus();
+                    return;
+                }
+                
+                // Create hidden input for description
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'description';
+                hiddenInput.value = cleanDescription;
+                this.appendChild(hiddenInput);
+                
+                // Handle media files - создаем индексированные поля для файлов
+                if (accumulatedFiles && accumulatedFiles.length > 0) {
+                    // Добавляем количество файлов
+                    const countInput = document.createElement('input');
+                    countInput.type = 'hidden';
+                    countInput.name = 'images_count';
+                    countInput.value = accumulatedFiles.length.toString();
+                    this.appendChild(countInput);
+                    
+                    // Удаляем оригинальный input чтобы избежать конфликтов
+                    const originalInput = this.querySelector('input[name="media"]');
+                    if (originalInput) {
+                        originalInput.removeAttribute('name');
+                    }
+                    
+                    // Создаем индексированные поля для каждого файла
+                    accumulatedFiles.forEach((file, index) => {
+                        const fileInput = document.createElement('input');
+                        fileInput.type = 'file';
+                        fileInput.name = `image_${index.toString().padStart(3, '0')}`; // image_000, image_001, etc.
+                        fileInput.style.display = 'none';
+                        
+                        // Создаем новый FileList с одним файлом
+                        const dt = new DataTransfer();
+                        dt.items.add(file);
+                        fileInput.files = dt.files;
+                        
+                        this.appendChild(fileInput);
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

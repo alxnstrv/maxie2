@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в админку</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .container-main {
+            max-width: 550px !important;
+            flex: 0 0 auto !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-[#6528d7] to-white relative overflow-x-hidden">
+    <!-- Logo Header -->
+    <div class="absolute h-[83px] left-1/2 top-0 translate-x-[-50%] w-full max-w-[600px] px-4">
+        <img src="{{ url_for('static', filename='logo_maxie_header.svg') }}" alt="Maxie Logo" class="block w-full h-full object-contain">
+    </div>
+    
+    <div class="flex items-center justify-center min-h-screen px-4 pt-20 pb-8">
+        <div class="bg-white rounded-[34px] p-4 sm:p-6 lg:p-8 w-full container-main shadow-lg">
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-medium mb-6 text-black">
+                Вход в админку
+            </h1>
+            
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                    {{ messages[0] }}
+                </div>
+              {% endif %}
+            {% endwith %}
+            
+            <form method="post" class="space-y-6">
+                <!-- Username Input -->
+                <div class="bg-white h-14 rounded-[20px] border border-[#e7e7e7] relative">
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        required
+                        placeholder="Логин"
+                        class="w-full h-full px-5 bg-transparent rounded-[20px] text-[16px] text-[#625f6c] placeholder:text-[#625f6c] border-none outline-none"
+                    />
+                </div>
+
+                <!-- Password Input -->
+                <div class="bg-white h-14 rounded-[20px] border border-[#e7e7e7] relative">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        placeholder="Пароль"
+                        class="w-full h-full px-5 bg-transparent rounded-[20px] text-[16px] text-[#625f6c] placeholder:text-[#625f6c] border-none outline-none"
+                    />
+                </div>
+
+                <!-- Submit Button -->
+                <button
+                    type="submit"
+                    class="bg-[#5e2ccf] w-full h-16 sm:h-20 lg:h-24 rounded-full text-white text-lg sm:text-xl font-normal hover:bg-[#4e1fb5] transition-colors"
+                >
+                    Войти
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
