@@ -5,67 +5,231 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Вход в админку</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='components/input-field.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='components/button.css') }}">
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Geologica', sans-serif;
+        }
+        
         .container-main {
-            max-width: 550px !important;
-            flex: 0 0 auto !important;
+            max-width: 400px !important;
+        }
+        
+        .bg-custom {
+            background-image: url('https://cdn.builder.io/api/v1/image/assets%2Fac748082b58c4554b419412842477adc%2F5a237cc88e75486e850c25b29da250d7?format=webp&width=800');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Стили для спиннера в кнопке */
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid white;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Стили для иконки успешной аутентификации */
+        .success-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        /* Зеленая кнопка для состояния успеха */
+        .btn-success {
+            background-color: #4CAF50; /* Зеленый цвет */
+            border-color: #4CAF50;
+        }
+        
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 640px) {
+            .container-main {
+                max-width: calc(100% - 2rem) !important;
+            }
+            
+            .logo-header {
+                height: 60px !important;
+            }
+            
+            h1 {
+                font-size: 1.5rem !important;
+            }
+            
+            body {
+                padding-top: 80px !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container-main {
+                padding: 1rem !important;
+            }
+            
+            .logo-header {
+                height: 50px !important;
+            }
+            
+            body {
+                padding-top: 70px !important;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-b from-[#6528d7] to-white relative overflow-x-hidden">
+<body class="min-h-screen bg-custom p-4" style="padding-top: 100px; display: flex; align-items: center; justify-content: center;">
     <!-- Logo Header -->
-    <div class="absolute h-[83px] left-1/2 top-0 translate-x-[-50%] w-full max-w-[600px] px-4">
+    <div class="absolute h-[83px] left-1/2 top-0 translate-x-[-50%] w-full max-w-[600px] px-4 logo-header">
         <img src="{{ url_for('static', filename='logo_maxie_header.svg') }}" alt="Maxie Logo" class="block w-full h-full object-contain">
     </div>
     
-    <div class="flex items-center justify-center min-h-screen px-4 pt-20 pb-8">
-        <div class="bg-white rounded-[34px] p-4 sm:p-6 lg:p-8 w-full container-main shadow-lg">
-            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-medium mb-6 text-black">
-                Вход в админку
-            </h1>
-            
-            {% with messages = get_flashed_messages() %}
-              {% if messages %}
-                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                    {{ messages[0] }}
-                </div>
-              {% endif %}
-            {% endwith %}
-            
-            <form method="post" class="space-y-6">
-                <!-- Username Input -->
-                <div class="bg-white h-14 rounded-[20px] border border-[#e7e7e7] relative">
-                    <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        required
-                        placeholder="Логин"
-                        class="w-full h-full px-5 bg-transparent rounded-[20px] text-[16px] text-[#625f6c] placeholder:text-[#625f6c] border-none outline-none"
-                    />
-                </div>
+    <div class="w-full container-main bg-white rounded-[34px] p-6">
+        <!-- Authorization Header -->
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-medium mb-6 text-black">
+            Авторизация
+        </h1>
 
-                <!-- Password Input -->
-                <div class="bg-white h-14 rounded-[20px] border border-[#e7e7e7] relative">
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        required
-                        placeholder="Пароль"
-                        class="w-full h-full px-5 bg-transparent rounded-[20px] text-[16px] text-[#625f6c] placeholder:text-[#625f6c] border-none outline-none"
-                    />
-                </div>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4" id="alertMessage">
+                {{ messages[0] }}
+            </div>
+          {% endif %}
+        {% endwith %}
 
-                <!-- Submit Button -->
-                <button
-                    type="submit"
-                    class="bg-[#5e2ccf] w-full h-16 sm:h-20 lg:h-24 rounded-full text-white text-lg sm:text-xl font-normal hover:bg-[#4e1fb5] transition-colors"
-                >
-                    Войти
-                </button>
-            </form>
-        </div>
+        <!-- Form -->
+        <form method="post" class="space-y-3" id="loginForm">
+            <!-- Username Input -->
+            <div class="input-field-container">
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    required
+                    placeholder="Электронная почта или логин"
+                    class="input-field"
+                />
+            </div>
+
+            <!-- Password Input -->
+            <div class="input-field-container">
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    required
+                    placeholder="Пароль"
+                    class="input-field"
+                />
+            </div>
+
+            <!-- Login Button -->
+            <button
+                type="submit"
+                class="btn-primary w-full flex items-center justify-center"
+                id="loginButton"
+            >
+                <span id="spinner" class="spinner hidden"></span>
+                <span id="successIcon" class="success-icon hidden">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C17.523 2 22 6.477 22 12C22 17.523 17.523 22 12 22C6.477 22 2 17.523 2 12C2 6.477 6.477 2 12 2ZM12 3.5C9.74566 3.5 7.58365 4.39553 5.98959 5.98959C4.39553 7.58365 3.5 9.74566 3.5 12C3.5 14.2543 4.39553 16.4163 5.98959 18.0104C7.58365 19.6045 9.74566 20.5 12 20.5C14.2543 20.5 16.4163 19.6045 18.0104 18.0104C19.6045 16.4163 20.5 14.2543 20.5 12C20.5 9.74566 19.6045 7.58365 18.0104 5.98959C16.4163 4.39553 14.2543 3.5 12 3.5ZM10.75 13.44L15.22 8.97C15.354 8.83704 15.5332 8.75951 15.7219 8.75286C15.9105 8.74622 16.0947 8.81096 16.2378 8.93416C16.3808 9.05736 16.4721 9.22996 16.4934 9.41752C16.5148 9.60508 16.4647 9.79379 16.353 9.946L16.28 10.03L11.28 15.03C11.153 15.157 10.9847 15.2342 10.8055 15.2476C10.6264 15.261 10.4485 15.2097 10.304 15.103L10.22 15.03L7.72 12.53C7.58704 12.396 7.5095 12.2168 7.50286 12.0281C7.49622 11.8395 7.56096 11.6553 7.68416 11.5122C7.80736 11.3692 7.97996 11.2779 8.16752 11.2566C8.35508 11.2352 8.54379 11.2853 8.696 11.397L8.78 11.47L10.75 13.44Z" fill="white"/>
+                    </svg>
+                </span>
+                <span id="buttonText">Войти в систему</span>
+            </button>
+        </form>
+        
+        <script>
+            // Проверяем, если страница загружена после неудачной попытки входа
+            window.addEventListener('load', function() {
+                const alertMessage = document.getElementById('alertMessage');
+                
+                if (alertMessage) {
+                    // Это страница с ошибкой, скрываем сообщение об ошибке через 5 секунд
+                    setTimeout(function() {
+                        alertMessage.style.display = 'none';
+                    }, 5000);
+                }
+            });
+            
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                // Предотвращаем немедленную отправку формы
+                e.preventDefault();
+                
+                // Получаем элементы
+                const loginButton = document.getElementById('loginButton');
+                const spinner = document.getElementById('spinner');
+                const buttonText = document.getElementById('buttonText');
+                const successIcon = document.getElementById('successIcon');
+                
+                // Показываем спиннер и скрываем текст кнопки
+                spinner.classList.remove('hidden');
+                buttonText.classList.add('hidden');
+                
+                // Отключаем кнопку чтобы предотвратить повторные нажатия
+                loginButton.disabled = true;
+                
+                // Отправляем форму через 2 секунды
+                setTimeout(function() {
+                    // Создаем FormData объект для отправки данных формы
+                    const formData = new FormData(document.getElementById('loginForm'));
+                    
+                    // Отправляем форму через fetch
+                    fetch('/login', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => {
+                        if (response.redirected) {
+                            // Проверяем, ведет ли перенаправление на главную страницу (успешный вход)
+                            if (response.url.endsWith('/') || response.url.includes('/?') || response.url.includes('/&')) {
+                                // Успешный вход
+                                // Скрываем спиннер
+                                spinner.classList.add('hidden');
+                                
+                                // Показываем иконку успеха и меняем цвет кнопки
+                                if (successIcon) {
+                                    successIcon.classList.remove('hidden');
+                                }
+                                loginButton.classList.add('btn-success');
+                                buttonText.textContent = 'Успешно!';
+                                buttonText.classList.remove('hidden');
+                                
+                                // Перенаправляем через 1 секунду
+                                setTimeout(function() {
+                                    window.location.href = response.url;
+                                }, 1000);
+                            } else {
+                                // Другое перенаправление (возможно, обратно на страницу входа с ошибкой)
+                                window.location.href = response.url;
+                            }
+                        } else {
+                            // Нет перенаправления, перезагружаем страницу
+                            window.location.reload();
+                        }
+                    })
+                    .catch(error => {
+                        // В случае ошибки перезагружаем страницу
+                        window.location.reload();
+                    });
+                }, 2000);
+            });
+        </script>
     </div>
 </body>
 </html>

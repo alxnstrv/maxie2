@@ -1,0 +1,8 @@
+/* Container Component for Maxie Admin Panel */
+
+.main-container {
+    background: white;
+    border-radius: 32px;
+    padding: 24px;
+    width: 100%;
+}

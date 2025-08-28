@@ -6,10 +6,24 @@
     <title>Рассылка Maxie — Админка</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='components/button.css') }}">
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Geologica', sans-serif;
+        }
+        
         .container-main {
             max-width: 550px !important;
             flex: 0 0 auto !important;
+        }
+        
+        .bg-custom {
+            background-image: url('https://cdn.builder.io/api/v1/image/assets%2Fac748082b58c4554b419412842477adc%2F5a237cc88e75486e850c25b29da250d7?format=webp&width=800');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
         }
         
         .editor-content {
@@ -220,19 +234,92 @@
             font-weight: bold;
             text-transform: uppercase;
         }
+        
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 640px) {
+            .container-main {
+                max-width: calc(100% - 2rem) !important;
+            }
+            
+            .logo-header {
+                height: 60px !important;
+            }
+            
+            h1 {
+                font-size: 1.5rem !important;
+            }
+            
+            body {
+                padding-top: 80px !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container-main {
+                padding: 1rem !important;
+            }
+            
+            .logo-header {
+                height: 50px !important;
+            }
+            
+            body {
+                padding-top: 70px !important;
+            }
+        }
+        
+        /* Стили для спиннера в кнопке */
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid white;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Стили для иконки успешной отправки */
+        .success-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        
+        /* Зеленая кнопка для состояния успеха */
+        .btn-success {
+            background-color: #4CAF50; /* Зеленый цвет */
+            border-color: #4CAF50;
+        }
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-b from-[#6528d7] to-white relative overflow-x-hidden">
+<body class="min-h-screen bg-custom p-4" style="padding-top: 100px; display: flex; align-items: center; justify-content: center;">
     <!-- Logo Header -->
-    <div class="absolute h-[83px] left-1/2 top-0 translate-x-[-50%] w-full max-w-[600px] px-4">
+    <div class="absolute h-[83px] left-1/2 top-0 translate-x-[-50%] w-full max-w-[600px] px-4 logo-header">
         <img src="{{ url_for('static', filename='logo_maxie_header.svg') }}" alt="Maxie Logo" class="block w-full h-full object-contain">
     </div>
     
-    <div class="flex items-center justify-center min-h-screen px-4 pt-20 pb-8">
-        <div class="bg-white rounded-[34px] p-4 sm:p-6 lg:p-8 w-full container-main shadow-lg">
-            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-medium mb-6 text-black">
-                Рассылка тест 1
-            </h1>
+    <!-- Logout Button -->
+    <a href="{{ url_for('logout') }}" class="absolute top-4 right-4 bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-medium py-1 px-3 rounded-full transition-colors duration-200 flex items-center">
+        <i class="fas fa-sign-out-alt mr-1 text-xs"></i>
+        Выйти
+    </a>
+    
+    <div class="w-full container-main bg-white rounded-[34px] p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-medium text-black">
+                    Рассылка Maxie
+                </h1>
+            </div>
             
             {% with messages = get_flashed_messages() %}
               {% if messages %}
@@ -356,10 +443,11 @@
                 <!-- Submit Button -->
                 <button
                     type="submit"
-                    class="bg-[#5e2ccf] w-full h-16 sm:h-20 lg:h-24 rounded-full text-white text-lg sm:text-xl font-normal hover:bg-[#4e1fb5] transition-colors"
+                    class="btn-primary w-full flex items-center justify-center"
                     id="submit-button"
+                    style="padding: 18px 0; border-radius: 16px;"
                 >
-                    Опубликовать пост
+                    <span id="submitButtonText">Опубликовать пост</span>
                 </button>
             </form>
         </div>
@@ -1094,33 +1182,66 @@
             
             // Form submission
             document.getElementById('newsletter-form').addEventListener('submit', function(e) {
+                // Prevent default form submission to handle it with JavaScript
+                e.preventDefault();
+                
                 const description = editor.innerHTML.trim();
                 
                 // Очищаем HTML
                 const cleanDescription = cleanHtmlForTelegram(description);
                 
                 if (!cleanDescription || cleanDescription === '') {
-                    e.preventDefault();
                     alert('Введите текст сообщения');
                     editor.focus();
                     return;
                 }
                 
+                // Get button elements
+                const submitButton = document.getElementById('submit-button');
+                const submitButtonText = document.getElementById('submitButtonText');
+                const spinner = document.createElement('span');
+                spinner.className = 'spinner hidden';
+                spinner.id = 'submitSpinner';
+                submitButton.insertBefore(spinner, submitButtonText);
+                
+                const successIcon = document.createElement('span');
+                successIcon.className = 'success-icon hidden';
+                successIcon.id = 'submitSuccessIcon';
+                successIcon.innerHTML = `
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C17.523 2 22 6.477 22 12C22 17.523 17.523 22 12 22C6.477 22 2 17.523 2 12C2 6.477 6.477 2 12 2ZM12 3.5C9.74566 3.5 7.58365 4.39553 5.98959 5.98959C4.39553 7.58365 3.5 9.74566 3.5 12C3.5 14.2543 4.39553 16.4163 5.98959 18.0104C7.58365 19.6045 9.74566 20.5 12 20.5C14.2543 20.5 16.4163 19.6045 18.0104 18.0104C19.6045 16.4163 20.5 14.2543 20.5 12C20.5 9.74566 19.6045 7.58365 18.0104 5.98959C16.4163 4.39553 14.2543 3.5 12 3.5ZM10.75 13.44L15.22 8.97C15.354 8.83704 15.5332 8.75951 15.7219 8.75286C15.9105 8.74622 16.0947 8.81096 16.2378 8.93416C16.3808 9.05736 16.4721 9.22996 16.4934 9.41752C16.5148 9.60508 16.4647 9.79379 16.353 9.946L16.28 10.03L11.28 15.03C11.153 15.157 10.9847 15.2342 10.8055 15.2476C10.6264 15.261 10.4485 15.2097 10.304 15.103L10.22 15.03L7.72 12.53C7.58704 12.396 7.5095 12.2168 7.50286 12.0281C7.49622 11.8395 7.56096 11.6553 7.68416 11.5122C7.80736 11.3692 7.97996 11.2779 8.16752 11.2566C8.35508 11.2352 8.54379 11.2853 8.696 11.397L8.78 11.47L10.75 13.44Z" fill="white"/>
+                    </svg>
+                `;
+                submitButton.insertBefore(successIcon, submitButtonText);
+                
+                // Show spinner and hide text
+                document.getElementById('submitSpinner').classList.remove('hidden');
+                submitButtonText.classList.add('hidden');
+                
+                // Disable button to prevent multiple submissions
+                submitButton.disabled = true;
+                
                 // Create hidden input for description
-                const hiddenInput = document.createElement('input');
-                hiddenInput.type = 'hidden';
-                hiddenInput.name = 'description';
+                let hiddenInput = this.querySelector('input[name="description"]');
+                if (!hiddenInput) {
+                    hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'description';
+                    this.appendChild(hiddenInput);
+                }
                 hiddenInput.value = cleanDescription;
-                this.appendChild(hiddenInput);
                 
                 // Handle media files - создаем индексированные поля для файлов
                 if (accumulatedFiles && accumulatedFiles.length > 0) {
                     // Добавляем количество файлов
-                    const countInput = document.createElement('input');
-                    countInput.type = 'hidden';
-                    countInput.name = 'images_count';
+                    let countInput = this.querySelector('input[name="images_count"]');
+                    if (!countInput) {
+                        countInput = document.createElement('input');
+                        countInput.type = 'hidden';
+                        countInput.name = 'images_count';
+                        this.appendChild(countInput);
+                    }
                     countInput.value = accumulatedFiles.length.toString();
-                    this.appendChild(countInput);
                     
                     // Удаляем оригинальный input чтобы избежать конфликтов
                     const originalInput = this.querySelector('input[name="media"]');
@@ -1143,6 +1264,51 @@
                         this.appendChild(fileInput);
                     });
                 }
+                
+                // Submit form via fetch
+                const formData = new FormData(this);
+                
+                fetch(this.action || window.location.href, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Success - show success icon
+                        document.getElementById('submitSpinner').classList.add('hidden');
+                        document.getElementById('submitSuccessIcon').classList.remove('hidden');
+                        submitButton.classList.add('btn-success');
+                        submitButtonText.textContent = 'Успешно отправлено!';
+                        submitButtonText.classList.remove('hidden');
+                        
+                        // Reset form after delay
+                        setTimeout(() => {
+                            // Reset form
+                            this.reset();
+                            editor.innerHTML = '';
+                            updateEditorPlaceholder();
+                            accumulatedFiles = [];
+                            updateFileDisplay();
+                            
+                            // Reset button
+                            submitButton.classList.remove('btn-success');
+                            document.getElementById('submitSuccessIcon').classList.add('hidden');
+                            submitButtonText.textContent = 'Опубликовать пост';
+                            submitButtonText.classList.remove('hidden');
+                            submitButton.disabled = false;
+                        }, 2000);
+                    } else {
+                        throw new Error('Network response was not ok.');
+                    }
+                })
+                .catch(error => {
+                    // Error - show error message
+                    console.error('Error:', error);
+                    document.getElementById('submitSpinner').classList.add('hidden');
+                    submitButtonText.classList.remove('hidden');
+                    submitButton.disabled = false;
+                    alert('Произошла ошибка при отправке. Пожалуйста, попробуйте еще раз.');
+                });
             });
         });
     </script>

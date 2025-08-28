@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 import os
 from werkzeug.utils import secure_filename
 from pathlib import Path
@@ -8,7 +9,6 @@ import threading
 import requests
 import json
 from typing import List
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 
 # Загружаем переменные окружения
 try:
@@ -37,6 +37,30 @@ ALLOWED_EXTENSIONS = {
     # Видео форматы
     'mp4', 'mov', 'avi', 'mkv', 'webm'
 }
+
+# User class for Flask-Login
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+# Initialize Flask app
+app = Flask(__name__)
+app.secret_key = os.getenv('SECRET_KEY', 'supersecretkey')
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+# Initialize Flask-Login
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
+login_manager.login_message = 'Пожалуйста, войдите для доступа к этой странице.'
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User(user_id)
+
+# Hardcoded credentials (in production, use a database)
+ADMIN_USERNAME = os.getenv('ADMIN_USERNAME', 'admin')
+ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', 'password')
 
 # Определение типов файлов для корректной обработки
 def get_media_type(file_path: str) -> str:
@@ -80,7 +104,7 @@ async def broadcast_message(title: str, description: str, media_paths: List[str]
                 logs.info(f'Длина HTML: {len(text)} символов')
             
             # Проверяем валидность HTML для Telegram
-            if any(tag in text for tag in ['<p>', '<div>', '<span>', '<br>']):
+            if any(tag in text for tag in ['<p>', '<div>', '<span', '<br>']):
                 if logs:
                     logs.warning(f'Обнаружены потенциально проблемные HTML-теги в тексте: {text}')
 
@@ -212,14 +236,39 @@ async def broadcast_message(title: str, description: str, media_paths: List[str]
         else:
             print(f'Ошибка импорта или инициализации бота: {e}')
 
-app = Flask(__name__)
-app.secret_key = os.getenv('SECRET_KEY', 'supersecretkey')
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+@app.route('/test')
+def test():
+    return render_template('test.html')
 
-def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    # If user is already authenticated, redirect to index
+    if current_user.is_authenticated:
+        return redirect(url_for('index'))
+        
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        
+        # Check credentials
+        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+            user = User(username)
+            login_user(user)
+            next_page = request.args.get('next')
+            return redirect(next_page) if next_page else redirect(url_for('index'))
+        else:
+            flash('Неверное имя пользователя или пароль')
+    
+    return render_template('login.html')
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('login'))
 
 @app.route('/', methods=['GET', 'POST'])
+@login_required
 def index():
     if request.method == 'POST':
         title = request.form.get('title', '')
@@ -320,6 +369,9 @@ def index():
         return redirect(url_for('index'))
     
     return render_template('index.html')
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 if __name__ == '__main__':
     UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)

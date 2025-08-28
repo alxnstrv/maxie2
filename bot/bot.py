@@ -28,7 +28,7 @@ async def cmd_start(message: types.Message):
     user = message.from_user
     print(f"Новый пользователь: {user.id} (@{user.username})")
     add_user(user.id, user.username or '', user.first_name or '', user.last_name or '')
-    await message.answer('Вы подписаны на рассылку!')
+    await message.answer('Meow! Я Макси 🐾\nЯ тут, чтобы твой английский никогда не засыпал. \n\nСкучные академичные фразы оставим в прошлом — я буду несколько раз в неделю подкидывать тебе живые словечки из мемов, чатов и трендов. Будешь понимать сленг(и не только) и говорить так, как общаются реальные люди 🤙🏻')
 
 async def broadcast_message(title: str, description: str, image_paths: List[str]):
     users = get_all_users()

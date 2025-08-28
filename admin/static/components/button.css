@@ -1,0 +1,35 @@
+/* Button Component for Maxie Admin Panel */
+
+.btn-primary {
+    background: #000000;
+    color: white;
+    border-radius: 16px;
+    padding: 18px 112px;
+    font-family: 'Geologica', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    transition: background-color 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: #232323;
+}
+
+/* Зеленая кнопка для состояния успеха - без hover-эффекта */
+.btn-success {
+    background-color: #4CAF50; /* Зеленый цвет */
+    border-color: #4CAF50;
+    color: white;
+    border-radius: 16px;
+    padding: 18px 112px;
+    font-family: 'Geologica', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    border: none;
+    cursor: default;
+    pointer-events: none;
+}
